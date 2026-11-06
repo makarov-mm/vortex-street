@@ -1,22 +1,35 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.21)
 project(VortexStreet LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_AUTOMOC ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Release)
+# Single-config generators (Ninja, Makefiles) build Release unless told otherwise.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
+qt_standard_project_setup()
 
-add_executable(VortexStreet main.cpp)
+qt_add_executable(VortexStreet WIN32 MACOSX_BUNDLE
+    src/main.cpp
+    src/MainWindow.cpp
+    src/MainWindow.h
+    src/LbmCanvas.cpp
+    src/LbmCanvas.h
+    src/LbmSolver.cpp
+    src/LbmSolver.h
+    src/RowPool.cpp
+    src/RowPool.h
+)
 target_link_libraries(VortexStreet PRIVATE Qt6::Widgets)
+set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT VortexStreet)
 
 if(MSVC)
-    target_compile_options(VortexStreet PRIVATE /O2 /fp:fast)
-    set_target_properties(VortexStreet PROPERTIES WIN32_EXECUTABLE ON)
+    # UTF-8 sources, standard conformance, high warning level, fast floating point.
+    target_compile_options(VortexStreet PRIVATE /utf-8 /permissive- /W4 /fp:fast)
 else()
-    target_compile_options(VortexStreet PRIVATE -O3 -ffast-math)
+    target_compile_options(VortexStreet PRIVATE -Wall -Wextra -Wpedantic -ffast-math)
 endif()
